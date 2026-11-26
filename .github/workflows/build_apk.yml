@@ -1,0 +1,40 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Скачиваем код репозитория
+        uses: actions/checkout@v4
+
+      - name: Устанавливаем Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Устанавливаем Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Генерируем папку android (так как её нет в проекте)
+        run: flutter create . --platforms=android
+
+      - name: Скачиваем зависимости проекта
+        run: flutter pub get
+
+      - name: Собираем релизный APK
+        run: flutter build apk --release
+
+      - name: Сохраняем готовый APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: filament-hub-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
